@@ -355,6 +355,7 @@ $('#deckBtn').onclick=async e=>{if(!deck)return;const b=e.currentTarget;try{deck
    {t:'Duplicate deck',f:()=>startDeck({...clone(deck),id:uid(),name:deck.name+' copy',slides:deck.slides.map(s=>({...clone(s),id:uid()}))})},
    {t:'Delete deck',f:()=>ask('Delete this deck?',`<p>“${esc(deck.name)}” will be deleted for good. Export a deck file first if you might want it back.</p>`,'Delete deck',async()=>{clearTimeout(saveT);saveT=0;while(Store.busy)await new Promise(r=>setTimeout(r,60));const id=deck.id;Store.forget();await Store.remove(id);const l=await Store.list();if(l[0])await openDeck(l[0].id);else blankDeck()})},null,
    {t:'New deck',f:blankDeck},{t:'New from sample',f:()=>startDeck(starterDeck())},{t:'Open a deck file…',f:()=>$('#proj').click()},
+   ...(online?[{t:'Get a fresh copy of the online deck',f:()=>attempt(async()=>{const d=await copyOnline(s=>toast(s,1));await startDeck(d);toast('Opened a new copy. Your other decks are unchanged.')})}]:[]),
    ...(deckList.length?[null,{note:'Your decks'},...deckList.map(d=>({t:d.id===deck.id?deck.name:d.name,on:d.id===deck.id,f:()=>d.id!==deck.id&&openDeck(d.id)}))]:[])])};
 function publicDialog(){ // choose what the public sees, then export
   const d=$('#dlg');d.className='pub';d.innerHTML='<h2>Public view page</h2><p>Click a slide to show or hide it. Hidden slides and slide notes are left out of the file.</p><div class="btns"><button id="pall">Show all</button><button id="pnone">Hide all</button></div><div class="lay"></div><div class="dend"><span id="pn" role="status"></span><button id="no">Cancel</button><button id="pv">Preview</button><button class="pri" id="yes">Export page</button></div>';
@@ -431,6 +432,13 @@ new ResizeObserver(()=>deck&&fit()).observe(stage);
 document.fonts.addEventListener('loadingdone',()=>{if(deck&&!editing&&!drag){measure();overlay()}});
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 wrap.hidden=true;
+/* a site can put a deck.json beside the editor: first visits open a copy of it, saved in that visitor's browser */
+let online=null;
+async function findOnline(){if(Store.mode==='db')return;try{const r=await fetch('deck.json',{cache:'no-cache'}),j=r.ok&&await r.json();if(j&&j.kind==='shot-deck'&&j.deck?.slides?.length)online=j}catch{}}
+async function copyOnline(say){
+  const t=JSON.stringify(online.deck),all=[...new Set(t.match(/"m:[^"]+"/g)||[])],todo=[...all],got={};let n=0;
+  await Promise.all(Array.from({length:6},async()=>{for(let k;k=todo.shift();){const r=await fetch(online.base+k.slice(3,-1));if(!r.ok)throw Error('Some pictures didn’t download. Reload to try again.');got[k]=await Store.put(await r.blob());say(`Getting pictures and video, ${++n} of ${all.length}`)}}));
+  return{...JSON.parse(t.replace(/"m:[^"]+"/g,k=>`"${got[k]}"`)),id:uid()}}
 async function boot(kept){
   await Store.init();
   if(kept?.deck){await Store.load(kept.deck.id).catch(()=>null);setDeck(kept.deck);go(kept.cur||0);queueSave();return}
@@ -440,6 +448,10 @@ async function boot(kept){
   const id=(l.find(d=>d.id===last)||l[0])?.id,d=id&&await Store.load(id).catch(()=>null);
   if(d?.slides.length){setDeck(d);if(kept?.cur)go(kept.cur);status(Store.mode==='db'?'Saved':'Saved in this browser')}
   else if(l.length){$('#loading').textContent='That deck couldn’t be opened. Reload to try again.'}
-  else{setDeck(starterDeck());status('Sample. Saves once you edit')}}
+  else{
+    await findOnline();
+    if(online)try{await startDeck(await copyOnline(s=>$('#loading').textContent=s));return}catch(e){console.warn(e);toast('The online deck didn’t load. Reload to try again.')}
+    setDeck(starterDeck());status('Sample. Saves once you edit');return}
+  findOnline()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>deck?{cur,...(Store.dirty(deck)&&undo.length?{deck}:{})}:{});
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
