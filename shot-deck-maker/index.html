@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shot deck maker</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b1b1a'/%3E%3Cpath d='M3 4h6v8H3zM10 4h3v3.5h-3zM10 8.5h3V12h-3z' fill='%23efefec'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="deckBtn" class="deckname" aria-haspopup="menu"><span id="deckName">Shot deck maker</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+  <div class="tools" role="toolbar" aria-label="Add to slide" id="tools"></div>
+  <span id="status" role="status"></span>
+  <button id="undo" class="ic" aria-label="Undo" title="Undo"><svg viewBox="0 0 16 16"><path d="M6 3L3 6l3 3M3 6h6a4 4 0 010 8H6"/></svg></button>
+  <button id="redo" class="ic" aria-label="Redo" title="Redo"><svg viewBox="0 0 16 16"><path d="M10 3l3 3-3 3M13 6H7a4 4 0 000 8h3"/></svg></button>
+  <button id="present">Present</button>
+  <button id="exportBtn" class="pri" aria-haspopup="menu">Export</button>
+</header>
+<main>
+  <nav id="rail" aria-label="Slides">
+    <div id="thumbs"></div>
+    <div id="railbar">
+      <button id="addSlide" class="pri">Add slide</button>
+      <div class="row">
+        <button class="ic" data-sl="up" aria-label="Move slide earlier" title="Move earlier"><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+        <button class="ic" data-sl="down" aria-label="Move slide later" title="Move later"><svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button>
+        <button class="ic" data-sl="dup" aria-label="Duplicate slide" title="Duplicate slide"><svg viewBox="0 0 16 16"><path d="M3 3h7v7H3zM6 10v3h7V6h-3"/></svg></button>
+        <button class="ic" data-sl="del" aria-label="Delete slide" title="Delete slide"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.5 9.5h6l.5-9.5"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <section id="stage" aria-label="Slide canvas" tabindex="0">
+    <div id="wrap"><div id="page" class="page"></div><div id="ov"></div></div>
+    <p id="loading">Opening your decks…</p>
+  </section>
+  <aside id="insp" aria-label="Properties"></aside>
+</main>
+<div id="zoom"><button class="ic" data-z="-1" aria-label="Zoom out">−</button><button data-z="0" id="zlab" title="Fit to window">Fit</button><button class="ic" data-z="1" aria-label="Zoom in">+</button></div>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="show" hidden></div>
+<input type="file" id="file" accept="image/*,video/mp4,.mp4" multiple hidden aria-label="Choose images or video">
+<input type="file" id="proj" accept=".json,application/json" hidden aria-label="Choose a deck file">
+<script src="starter.js"></script>
+<script src="store.js"></script>
+<script src="public.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
